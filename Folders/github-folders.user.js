@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Folders
 // @namespace    https://github.com/KaiDevious/GitHub-Folders
-// @version      0.9.1
+// @version      0.9.2
 // @description  Organize repositories into folders directly on GitHub's Repositories page.
 // @author       KaiDevious
 // @match        https://github.com/*
@@ -16,11 +16,12 @@
   "use strict";
 
   const KEY = "githubFoldersData";
-  const VERSION = "0.9.1";
+  const VERSION = "0.9.2";
   const EXCLUDED = new Set(["settings", "notifications", "marketplace", "login", "signup", "features", "topics", "collections", "orgs", "organizations", "new"]);
   let data = { folders: [], repos: [] };
   let initialized = false;
   let refreshQueued = false;
+  let cleanupStarted = false;
 
   const $ = (tag, attrs = {}, text = "") => {
     const el = document.createElement(tag);
@@ -331,8 +332,39 @@
       document.querySelector("[data-testid='repositories-list']") ||
       document.querySelector(".repo-list");
   }
+  async function removeDeletedRepositories() {
+    if (cleanupStarted || !profileRepositoriesPage() || !data.repos.length) return;
+    cleanupStarted = true;
+
+    const missing = new Set();
+    for (const repo of [...data.repos]) {
+      if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo.fullName)) continue;
+      try {
+        const response = await fetch("/" + repo.fullName, {
+          method: "HEAD",
+          credentials: "same-origin",
+          cache: "no-store",
+          redirect: "follow"
+        });
+        // Only a confirmed 404 removes an entry. Network errors, rate limits,
+        // permission errors, and other responses leave saved folders untouched.
+        if (response.status === 404) missing.add(repo.fullName.toLowerCase());
+      } catch (error) {
+        console.warn("[GitHub Folders] Could not verify repository:", repo.fullName, error);
+      }
+    }
+
+    if (missing.size) {
+      data.repos = data.repos.filter(repo => !missing.has(repo.fullName.toLowerCase()));
+      await save();
+      console.info("[GitHub Folders] Removed deleted repositories:", [...missing]);
+      scheduleRefresh();
+    }
+  }
+
   function refresh() {
     if (!profileRepositoriesPage()) return;
+    removeDeletedRepositories();
     const host = locateRepoList();
     if (!host || !host.parentElement) return;
     renderFolderSection(host);
