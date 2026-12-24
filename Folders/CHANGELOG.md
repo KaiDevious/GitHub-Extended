@@ -1,3 +1,9 @@
+## 0.9.0
+- Refined the Folders panel with a cleaner GitHub-native appearance and spacing.
+- Added a manual `owner/repository` field and folder selector for adding repositories directly.
+- Existing repositories can be reassigned through the folder selector beside each repository.
+- Updated the userscript update and download source to GitHub Extended.
+
 # Changelog
 
 ## 0.2.0
