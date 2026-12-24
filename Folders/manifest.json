@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub Folders",
+  "description": "Organize GitHub repositories into your own nested folders.",
+  "version": "0.2.0",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://github.com/*",
+    "https://raw.githubusercontent.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
