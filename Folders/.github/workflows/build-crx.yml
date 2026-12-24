@@ -1,0 +1,71 @@
+name: Build signed CRX
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'manifest.json'
+      - 'content.js'
+      - 'styles.css'
+      - '.github/workflows/build-crx.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install CRX3 packager
+        run: npm install --global crx3
+
+      - name: Prepare permanent signing key
+        id: signing
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          mkdir -p dist
+          if [ -n "$CRX_PRIVATE_KEY" ]; then
+            printf '%s' "$CRX_PRIVATE_KEY" > signing-key.pem
+            echo "bootstrap=false" >> "$GITHUB_OUTPUT"
+          else
+            openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out signing-key.pem
+            echo "bootstrap=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::A signing key was generated for the first build. Save the bootstrap key artifact and add its PEM contents as the CRX_PRIVATE_KEY repository secret before the next build."
+          fi
+          chmod 600 signing-key.pem
+
+      - name: Build CRX package
+        run: |
+          mkdir -p extension dist
+          cp manifest.json content.js styles.css extension/
+          crx3 -p signing-key.pem -o dist/GitHub-Folders.crx extension
+
+      - name: Upload CRX
+        uses: actions/upload-artifact@v4
+        with:
+          name: GitHub-Folders-CRX
+          path: dist/GitHub-Folders.crx
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload first-build signing key
+        if: steps.signing.outputs.bootstrap == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GitHub-Folders-SIGNING-KEY-KEEP-PRIVATE
+          path: signing-key.pem
+          if-no-files-found: error
+          retention-days: 7
+
+# Subsequent builds reuse the CRX_PRIVATE_KEY repository secret.
