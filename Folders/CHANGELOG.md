@@ -1,3 +1,7 @@
+## 0.9.1
+- Replaced emoji folder glyphs with CSS-drawn folder icons for broader browser compatibility.
+- Replaced the full-width plus and checkmark characters with basic text labels.
+
 ## 0.9.0
 - Refined the Folders panel with a cleaner GitHub-native appearance and spacing.
 - Added a manual `owner/repository` field and folder selector for adding repositories directly.
