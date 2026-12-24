@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Folders
 // @namespace    https://github.com/KaiDevious/GitHub-Folders
-// @version      0.8.1
+// @version      0.9.0
 // @description  Organize repositories into folders directly on GitHub's Repositories page.
 // @author       KaiDevious
 // @match        https://github.com/*
@@ -16,7 +16,7 @@
   "use strict";
 
   const KEY = "githubFoldersData";
-  const VERSION = "0.8.1";
+  const VERSION = "0.9.0";
   const EXCLUDED = new Set(["settings", "notifications", "marketplace", "login", "signup", "features", "topics", "collections", "orgs", "organizations", "new"]);
   let data = { folders: [], repos: [] };
   let initialized = false;
@@ -105,21 +105,23 @@
   };
   const style = $("style");
   style.textContent = `
-    #gh-folders-root{margin:0 0 24px;padding:16px;border:1px solid var(--borderColor-default,var(--color-border-default));border-radius:6px;background:var(--bgColor-default,var(--color-canvas-default));color:var(--fgColor-default,var(--color-fg-default));font:inherit}
+    #gh-folders-root{margin:0 0 24px;padding:16px;border:1px solid var(--borderColor-default,var(--color-border-default));border-radius:8px;background:var(--bgColor-default,var(--color-canvas-default));color:var(--fgColor-default,var(--color-fg-default));font:inherit;box-shadow:0 1px 0 var(--color-shadow-small,transparent)}
     #gh-folders-root *{box-sizing:border-box}
-    .ghf-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px;border-bottom:1px solid var(--borderColor-muted,var(--color-border-muted))}
-    .ghf-title{font-size:16px;font-weight:600;letter-spacing:0}
+    .ghf-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 14px;border-bottom:1px solid var(--borderColor-muted,var(--color-border-muted))}
+    .ghf-title{font-size:16px;font-weight:600;letter-spacing:-.2px}
     .ghf-subtitle{margin:4px 0 0;color:var(--fgColor-muted,var(--color-fg-muted));font-size:12px;line-height:1.5}
-    .ghf-heading>.ghf-subtitle{margin:0;color:var(--fgColor-muted,var(--color-fg-muted));font-size:12px;white-space:nowrap}
-    .ghf-create{display:flex;gap:8px;align-items:center;margin:12px 0}
-    .ghf-input{width:min(320px,100%);min-width:0;padding:5px 12px;border:1px solid var(--control-borderColor-rest,var(--borderColor-default,var(--color-border-default)));border-radius:6px;background:var(--control-bgColor-rest,var(--bgColor-default,var(--color-canvas-default)));color:inherit;font:inherit;font-size:13px;outline:none;box-shadow:var(--shadow-inset,var(--color-primer-shadow-inset));transition:border-color .15s,box-shadow .15s}
-    .ghf-input:focus{border-color:var(--focus-outlineColor,var(--color-accent-fg));box-shadow:0 0 0 2px var(--focus-outlineColor,var(--color-accent-muted))}
-    .ghf-button{padding:5px 12px;border:1px solid var(--button-default-borderColor-rest,var(--borderColor-default,var(--color-border-default)));border-radius:6px;background:var(--button-default-bgColor-rest,var(--color-btn-bg));color:var(--button-default-fgColor-rest,var(--fgColor-default,var(--color-fg-default)));font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:background .12s,border-color .12s}
+    .ghf-version{color:var(--fgColor-muted,var(--color-fg-muted));font-size:11px;font-variant-numeric:tabular-nums}
+    .ghf-create{display:flex;gap:8px;align-items:center;margin:14px 0}
+    .ghf-input,.ghf-select{min-width:0;padding:6px 10px;border:1px solid var(--control-borderColor-rest,var(--borderColor-default,var(--color-border-default)));border-radius:6px;background:var(--control-bgColor-rest,var(--bgColor-default,var(--color-canvas-default)));color:inherit;font:inherit;font-size:13px;outline:none;box-shadow:var(--shadow-inset,var(--color-primer-shadow-inset))}
+    .ghf-input{width:min(320px,100%)}
+    .ghf-input:focus,.ghf-select:focus{border-color:var(--focus-outlineColor,var(--color-accent-fg));box-shadow:0 0 0 2px var(--focus-outlineColor,var(--color-accent-muted))}
+    .ghf-button{padding:6px 12px;border:1px solid var(--button-default-borderColor-rest,var(--borderColor-default,var(--color-border-default)));border-radius:6px;background:var(--button-default-bgColor-rest,var(--color-btn-bg));color:var(--button-default-fgColor-rest,var(--fgColor-default,var(--color-fg-default)));font:inherit;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer}
     .ghf-button:hover{background:var(--button-default-bgColor-hover,var(--color-btn-hover-bg));border-color:var(--button-default-borderColor-hover,var(--borderColor-default,var(--color-border-default)))}
-    .ghf-button:active{background:var(--button-default-bgColor-active,var(--color-btn-active-bg))}
     .ghf-primary{background:var(--button-primary-bgColor-rest,var(--color-btn-primary-bg));border-color:var(--button-primary-borderColor-rest,var(--color-btn-primary-border));color:var(--button-primary-fgColor-rest,var(--color-btn-primary-text))}
-    .ghf-primary:hover{background:var(--button-primary-bgColor-hover,var(--color-btn-primary-hover-bg));border-color:var(--button-primary-borderColor-hover,var(--color-btn-primary-border))}
-    .ghf-folder{margin:0;border:0;border-bottom:1px solid var(--borderColor-muted,var(--color-border-muted));border-radius:0;background:transparent}
+    .ghf-primary:hover{background:var(--button-primary-bgColor-hover,var(--color-btn-primary-hover-bg))}
+    .ghf-add-repo{display:flex;gap:8px;align-items:center;margin:0 0 12px;padding:10px;border:1px solid var(--borderColor-muted,var(--color-border-muted));border-radius:6px;background:var(--bgColor-muted,var(--color-canvas-subtle))}
+    .ghf-add-repo .ghf-input{flex:1;width:auto;background:var(--bgColor-default,var(--color-canvas-default))}
+    .ghf-folder{margin:0;border:0;border-bottom:1px solid var(--borderColor-muted,var(--color-border-muted));background:transparent}
     .ghf-folder:last-of-type{border-bottom:0}
     .ghf-folder summary{display:flex;align-items:center;gap:9px;min-height:42px;padding:8px 2px;cursor:pointer;list-style:none}
     .ghf-folder summary::-webkit-details-marker{display:none}
@@ -128,29 +130,26 @@
     .ghf-folder-name{font-weight:600;font-size:13px;flex:1;min-width:0;overflow-wrap:anywhere}
     .ghf-count{padding:2px 7px;border-radius:2em;background:var(--bgColor-muted,var(--color-canvas-subtle));color:var(--fgColor-muted,var(--color-fg-muted));font-size:11px;white-space:nowrap}
     .ghf-folder-actions{display:flex;gap:5px;margin-left:4px}
-    .ghf-folder-actions .ghf-button{padding:3px 8px;font-size:11px}
+    .ghf-folder-actions .ghf-button{padding:4px 8px;font-size:11px}
     .ghf-folder-content{padding:0 0 10px 17px}
-    .ghf-repo{display:flex;align-items:center;gap:9px;padding:7px 4px;border-top:1px solid var(--borderColor-muted,var(--color-border-muted));font-size:13px}
+    .ghf-repo{display:flex;align-items:center;gap:9px;padding:8px 4px;border-top:1px solid var(--borderColor-muted,var(--color-border-muted));font-size:13px}
     .ghf-repo a{color:var(--fgColor-accent,var(--color-accent-fg));text-decoration:none;flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
     .ghf-repo a:hover{text-decoration:underline}
-    .ghf-repo .ghf-button{padding:3px 8px;font-size:11px;color:var(--fgColor-muted,var(--color-fg-muted))}
+    .ghf-repo .ghf-button{padding:4px 8px;font-size:11px}
     .ghf-empty{padding:9px 0;color:var(--fgColor-muted,var(--color-fg-muted));font-size:12px}
-    .ghf-native-control{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:12px;color:var(--fgColor-muted,var(--color-fg-muted))}
-    .ghf-native-control select{max-width:190px;padding:4px 7px;border:1px solid var(--borderColor-default,var(--color-border-default));border-radius:6px;background:var(--bgColor-default,var(--color-canvas-default));color:inherit;font:inherit}
     .ghf-note{margin:10px 0 0;padding:10px 12px;border:1px solid var(--borderColor-muted,var(--color-border-muted));border-radius:6px;color:var(--fgColor-muted,var(--color-fg-muted));font-size:12px}
-    .ghf-add-wrap{position:relative;display:inline-flex;align-items:center;margin:8px 0 0 8px}
-    .ghf-add-button{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--button-primary-borderColor-rest,#1f883d);border-radius:6px;background:var(--button-primary-bgColor-rest,#1f883d);color:var(--button-primary-fgColor-rest,#fff);font-size:18px;font-weight:500;line-height:1;cursor:pointer}
-    .ghf-add-button:hover{background:var(--button-primary-bgColor-hover,#1a7f37)}
+    .ghf-add-wrap{position:relative;display:inline-flex;align-items:center;margin:6px 0 0 8px}
+    .ghf-add-button{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border:1px solid var(--borderColor-default,var(--color-border-default));border-radius:6px;background:var(--bgColor-default,var(--color-canvas-default));color:var(--fgColor-default,var(--color-fg-default));font-size:12px;font-weight:500;line-height:1;cursor:pointer}
+    .ghf-add-button:hover{background:var(--bgColor-muted,var(--color-canvas-subtle))}
     .ghf-menu{position:absolute;z-index:1000;top:calc(100% + 6px);right:0;min-width:205px;max-height:280px;overflow:auto;padding:4px;border:1px solid var(--borderColor-default,var(--color-border-default));border-radius:6px;background:var(--overlay-bgColor,var(--color-canvas-overlay));box-shadow:var(--shadow-floating-large,0 8px 24px #0003)}
     .ghf-menu[hidden]{display:none}
     .ghf-menu button{display:block;width:100%;padding:7px 9px;border:0;border-radius:4px;background:transparent;color:var(--fgColor-default,var(--color-fg-default));text-align:left;font:inherit;font-size:12px;cursor:pointer}
     .ghf-menu button:hover{background:var(--bgColor-muted,var(--color-canvas-subtle))}
     .ghf-menu .ghf-menu-current{font-weight:600;color:var(--fgColor-success,var(--color-success-fg))}
-    @media(max-width:544px){#gh-folders-root{padding:12px}.ghf-heading{align-items:flex-start}.ghf-folder summary{gap:7px;padding:8px 1px}.ghf-folder-actions .ghf-button{padding:3px 6px}.ghf-folder-content{padding-left:13px}.ghf-create{align-items:stretch}.ghf-input{flex:1;width:100%}}
+    @media(max-width:544px){#gh-folders-root{padding:12px}.ghf-heading{align-items:flex-start}.ghf-folder summary{gap:7px;padding:8px 1px}.ghf-folder-actions .ghf-button{padding:4px 6px}.ghf-folder-content{padding-left:13px}.ghf-create,.ghf-add-repo{align-items:stretch;flex-wrap:wrap}.ghf-input,.ghf-add-repo .ghf-input{flex:1;width:100%}.ghf-select{flex:1}}
   `;
   (document.head || document.documentElement).appendChild(style);
 
-  const folderName = id => data.folders.find(f => f.id === id)?.name || "Uncategorized";
   const savedRepo = fullName => data.repos.find(r => r.fullName.toLowerCase() === fullName.toLowerCase());
   const button = (label, action, primary = false) => {
     const el = $("button", { type: "button", className: "ghf-button" + (primary ? " ghf-primary" : "") }, label);
@@ -170,7 +169,7 @@
     const titleWrap = $("div");
     titleWrap.append($("div", { className: "ghf-title" }, "Folders"),
       $("p", { className: "ghf-subtitle" }, "Organize repositories into groups. Only visible to you in this browser."));
-    heading.append(titleWrap, $("span", { className: "ghf-subtitle" }, "v" + VERSION));
+    heading.append(titleWrap, $("span", { className: "ghf-version" }, "v" + VERSION));
     root.append(heading);
 
     const create = $("form", { className: "ghf-create" });
@@ -184,6 +183,28 @@
     }, true));
     create.addEventListener("submit", event => event.preventDefault());
     root.append(create);
+
+    const addRepoForm = $("form", { className: "ghf-add-repo" });
+    const repoInput = $("input", { className: "ghf-input", type: "text", placeholder: "owner/repository", "aria-label": "Repository name", autocomplete: "off" });
+    const folderSelect = $("select", { className: "ghf-select", "aria-label": "Destination folder" });
+    data.folders.forEach(folder => folderSelect.append($("option", { value: folder.id }, folder.name)));
+    if (!data.folders.length) folderSelect.append($("option", { value: "", disabled: "" }, "Create a folder first"));
+    addRepoForm.append(repoInput, folderSelect, button("Add repository", () => {
+      const fullName = repoInput.value.trim().replace(/^https?:\\/\\/github\\.com\\//i, "").replace(/^\\/+|\\/+$/g, "");
+      if (!/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(fullName)) {
+        repoInput.setCustomValidity("Enter a repository as owner/name.");
+        repoInput.reportValidity();
+        return;
+      }
+      if (!folderSelect.value) { folderSelect.focus(); return; }
+      const existing = savedRepo(fullName);
+      if (existing) existing.folderId = folderSelect.value;
+      else data.repos.push({ fullName, url: "/" + fullName, folderId: folderSelect.value });
+      save().then(scheduleRefresh);
+    }, true));
+    repoInput.addEventListener("input", () => repoInput.setCustomValidity(""));
+    addRepoForm.addEventListener("submit", event => event.preventDefault());
+    root.append(addRepoForm);
 
     const renderFolder = folder => {
       const repos = data.repos.filter(r => r.folderId === folder.id);
@@ -251,10 +272,10 @@
       const add = $("button", {
         type: "button",
         className: "ghf-add-button",
-        title: "Add " + repo.fullName + " to a folder",
-        "aria-label": "Choose a folder for " + repo.fullName,
+        title: "Add or move " + repo.fullName + " to a folder",
+        "aria-label": "Add or move " + repo.fullName + " to a folder",
         "aria-expanded": "false"
-      }, "+");
+      }, "＋");
       const menu = $("div", { className: "ghf-menu", hidden: "" });
       const current = savedRepo(repo.fullName);
 
