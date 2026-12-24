@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Folders
 // @namespace    https://github.com/KaiDevious/GitHub-Folders
-// @version      0.9.0
+// @version      0.9.1
 // @description  Organize repositories into folders directly on GitHub's Repositories page.
 // @author       KaiDevious
 // @match        https://github.com/*
@@ -16,7 +16,7 @@
   "use strict";
 
   const KEY = "githubFoldersData";
-  const VERSION = "0.9.0";
+  const VERSION = "0.9.1";
   const EXCLUDED = new Set(["settings", "notifications", "marketplace", "login", "signup", "features", "topics", "collections", "orgs", "organizations", "new"]);
   let data = { folders: [], repos: [] };
   let initialized = false;
@@ -64,7 +64,7 @@
       };
     } else {
       data = {
-        folders: [{ id: "projects", name: "Projects", color: "#1f6feb", icon: "📁", parentId: null }],
+        folders: [{ id: "projects", name: "Projects", color: "#1f6feb", icon: "folder", parentId: null }],
         repos: []
       };
       await save();
@@ -127,6 +127,8 @@
     .ghf-folder summary::-webkit-details-marker{display:none}
     .ghf-folder summary:before{content:"";flex:0 0 6px;width:6px;height:6px;border-right:1.5px solid var(--fgColor-muted,var(--color-fg-muted));border-bottom:1.5px solid var(--fgColor-muted,var(--color-fg-muted));transform:rotate(-45deg);transition:transform .12s}
     .ghf-folder[open] summary:before{transform:rotate(45deg)}
+    .ghf-folder-icon{position:relative;display:inline-block;flex:0 0 15px;width:15px;height:10px;margin:0 1px 0 2px;border:1.5px solid var(--fgColor-muted,var(--color-fg-muted));border-radius:2px;opacity:.85}
+    .ghf-folder-icon:before{content:"";position:absolute;left:-1px;top:-4px;width:7px;height:3px;border:1.5px solid var(--fgColor-muted,var(--color-fg-muted));border-bottom:0;border-radius:2px 2px 0 0}
     .ghf-folder-name{font-weight:600;font-size:13px;flex:1;min-width:0;overflow-wrap:anywhere}
     .ghf-count{padding:2px 7px;border-radius:2em;background:var(--bgColor-muted,var(--color-canvas-subtle));color:var(--fgColor-muted,var(--color-fg-muted));font-size:11px;white-space:nowrap}
     .ghf-folder-actions{display:flex;gap:5px;margin-left:4px}
@@ -178,7 +180,7 @@
       const name = input.value.trim();
       if (!name) { input.focus(); return; }
       if (data.folders.some(f => f.name.toLowerCase() === name.toLowerCase())) { input.setCustomValidity("A folder with that name already exists."); input.reportValidity(); return; }
-      data.folders.push({ id: makeId(), name, color: "#1f6feb", icon: "📁", parentId: null });
+      data.folders.push({ id: makeId(), name, color: "#1f6feb", icon: "folder", parentId: null });
       save().then(scheduleRefresh);
     }, true));
     create.addEventListener("submit", event => event.preventDefault());
@@ -210,6 +212,7 @@
       const repos = data.repos.filter(r => r.folderId === folder.id);
       const details = $("details", { className: "ghf-folder" });
       const summary = $("summary");
+      summary.append($("span", { className: "ghf-folder-icon", "aria-hidden": "true" }));
       summary.append($("span", { className: "ghf-folder-name" }, folder.name));
       summary.append($("span", { className: "ghf-count" }, repos.length + (repos.length === 1 ? " repository" : " repositories")));
       const actions = $("span", { className: "ghf-folder-actions" });
@@ -246,7 +249,7 @@
     if (loose.length) {
       const uncategorized = $("details", { className: "ghf-folder" });
       const summary = $("summary");
-      summary.append($("span", { className: "ghf-folder-name" }, "Uncategorized"), $("span", { className: "ghf-count" }, loose.length + " repositories"));
+      summary.append($("span", { className: "ghf-folder-icon", "aria-hidden": "true" }), $("span", { className: "ghf-folder-name" }, "Uncategorized"), $("span", { className: "ghf-count" }, loose.length + " repositories"));
       uncategorized.append(summary);
       const content = $("div", { className: "ghf-folder-content" });
       loose.forEach(repo => {
@@ -275,7 +278,7 @@
         title: "Add or move " + repo.fullName + " to a folder",
         "aria-label": "Add or move " + repo.fullName + " to a folder",
         "aria-expanded": "false"
-      }, "＋");
+      }, "+");
       const menu = $("div", { className: "ghf-menu", hidden: "" });
       const current = savedRepo(repo.fullName);
 
@@ -287,7 +290,7 @@
         const choice = $("button", {
           type: "button",
           className: isCurrent ? "ghf-menu-current" : ""
-        }, label + (isCurrent ? "  ✓" : ""));
+        }, label + (isCurrent ? " (current)" : ""));
         choice.addEventListener("click", async event => {
           event.stopPropagation();
           const saved = savedRepo(repo.fullName);
