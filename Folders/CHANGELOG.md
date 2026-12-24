@@ -1,3 +1,7 @@
+## 0.9.2
+- Added an automatic check for saved repositories when opening a GitHub profile's repositories page.
+- Repositories are removed from saved folders only when GitHub confirms they return HTTP 404; other errors leave folder data unchanged.
+
 ## 0.9.1
 - Replaced emoji folder glyphs with CSS-drawn folder icons for broader browser compatibility.
 - Replaced the full-width plus and checkmark characters with basic text labels.
