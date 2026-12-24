@@ -1,22 +1,22 @@
 // ==UserScript==
 // @name         GitHub Folders
 // @namespace    https://github.com/KaiDevious/GitHub-Folders
-// @version      0.8.0
+// @version      0.8.1
 // @description  Organize repositories into folders directly on GitHub's Repositories page.
 // @author       KaiDevious
 // @match        https://github.com/*
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @run-at       document-idle
-// @updateURL    https://raw.githubusercontent.com/KaiDevious/GitHub-Folders/main/github-folders.user.js
-// @downloadURL  https://raw.githubusercontent.com/KaiDevious/GitHub-Folders/main/github-folders.user.js
+// @updateURL    https://raw.githubusercontent.com/KaiDevious/GitHub-Extended/main/Folders/github-folders.user.js
+// @downloadURL  https://raw.githubusercontent.com/KaiDevious/GitHub-Extended/main/Folders/github-folders.user.js
 // ==/UserScript==
 
 (function () {
   "use strict";
 
   const KEY = "githubFoldersData";
-  const VERSION = "0.8.0";
+  const VERSION = "0.8.1";
   const EXCLUDED = new Set(["settings", "notifications", "marketplace", "login", "signup", "features", "topics", "collections", "orgs", "organizations", "new"]);
   let data = { folders: [], repos: [] };
   let initialized = false;
