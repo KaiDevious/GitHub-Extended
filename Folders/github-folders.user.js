@@ -190,8 +190,8 @@
     data.folders.forEach(folder => folderSelect.append($("option", { value: folder.id }, folder.name)));
     if (!data.folders.length) folderSelect.append($("option", { value: "", disabled: "" }, "Create a folder first"));
     addRepoForm.append(repoInput, folderSelect, button("Add repository", () => {
-      const fullName = repoInput.value.trim().replace(/^https?:\\/\\/github\\.com\\//i, "").replace(/^\\/+|\\/+$/g, "");
-      if (!/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(fullName)) {
+      const fullName = repoInput.value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/^\/+|\/+$/g, "");
+      if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(fullName)) {
         repoInput.setCustomValidity("Enter a repository as owner/name.");
         repoInput.reportValidity();
         return;
